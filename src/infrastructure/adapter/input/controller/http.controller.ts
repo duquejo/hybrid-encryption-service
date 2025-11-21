@@ -1,24 +1,23 @@
 import { Controller, Logger, Post } from '@nestjs/common';
+import { EncryptionFacade } from '../../../../application/service/encryption.facade';
 import { HttpResponse } from '../../../../domain/dto/http-response.dto';
-import { EncryptionService } from '../../../../domain/service/encryption.service';
 
 @Controller('v1/api')
 export class HttpController {
   private readonly logger = new Logger(HttpController.name);
 
-  private readonly secretMessage = JSON.stringify({
+  private readonly secretMessage = {
     message: 'Este es un mensaje muy secreto',
     timestamp: new Date().toISOString(),
     token: 'asdalsjdkqjwdqjwd123',
-  });
+  };
 
-  constructor(private readonly encryptionService: EncryptionService) {}
+  constructor(private readonly encryptionFacade: EncryptionFacade) {}
 
   @Post('encrypt')
-  getEncryptMe() {
-    const encryptedText = this.encryptionService.encrypt(this.secretMessage);
-    this.logger.debug(encryptedText);
-    const decryptedData = this.encryptionService.decryptInto(
+  encrypt() {
+    const encryptedText = this.encryptionFacade.encrypt(this.secretMessage);
+    const decryptedData = this.encryptionFacade.decryptInto(
       encryptedText,
       HttpResponse,
     );

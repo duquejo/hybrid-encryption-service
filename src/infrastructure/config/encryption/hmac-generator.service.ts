@@ -1,4 +1,4 @@
-import type { HmacGeneratorService } from '@/domain/port/input/encryption-service.interface';
+import type { HmacGeneratorService } from '@/domain/port/output/encryption-service.interface';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac } from 'node:crypto';

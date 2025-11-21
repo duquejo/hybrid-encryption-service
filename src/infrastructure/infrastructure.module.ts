@@ -1,19 +1,18 @@
-import { EncryptionService } from '@/domain/service/encryption.service';
-import { HttpController } from '@/infrastructure/adapter/input/controller/http.controller';
-import { validate } from '@/infrastructure/config/environment/env-validation';
-import { compressionProvider } from '@/infrastructure/config/provider/compression.provider';
-import { encryptionProvider } from '@/infrastructure/config/provider/encryption.provider';
+import { EncryptionFacade } from '@/application/service/encryption.facade';
+import { compressionProvider } from '@/infrastructure/config/providers/compression.provider';
+import { encryptionProvider } from '@/infrastructure/config/providers/encryption.provider';
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { HttpController } from './adapter/input/controller/http.controller';
+import { serviceProvider } from './config/providers/service.provider';
 
 @Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      validate,
-    }),
-  ],
   controllers: [HttpController],
-  providers: [EncryptionService, compressionProvider, ...encryptionProvider],
+  providers: [
+    EncryptionFacade,
+    compressionProvider,
+    ...encryptionProvider,
+    ...serviceProvider,
+  ],
+  exports: [EncryptionFacade],
 })
-export class infrastructureModule {}
+export class InfrastructureModule {}

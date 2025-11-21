@@ -1,4 +1,4 @@
-import type { AesEncryptorService } from '@/domain/port/input/encryption-service.interface';
+import type { AesEncryptorService } from '@/domain/port/output/encryption-service.interface';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';

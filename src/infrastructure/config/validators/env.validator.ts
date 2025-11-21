@@ -24,7 +24,7 @@ class EnvironmentVariables {
   KEY_LENGTH: number;
 }
 
-export function validate(config: Record<string, unknown>) {
+export function envValidator(config: Record<string, unknown>) {
   const validatedConfig = plainToInstance(EnvironmentVariables, config, {
     enableImplicitConversion: true,
   });

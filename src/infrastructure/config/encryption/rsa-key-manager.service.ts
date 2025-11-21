@@ -1,4 +1,4 @@
-import { RsaKeyManagerService } from '@/domain/port/input/encryption-service.interface';
+import { RsaKeyManagerService } from '@/domain/port/output/encryption-service.interface';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { privateDecrypt, publicEncrypt } from 'node:crypto';
