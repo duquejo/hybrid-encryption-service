@@ -1,10 +1,10 @@
-// src/encryption/crypto/hmac-generator.service.ts
+import type { HmacGeneratorService } from '@/domain/port/input/encryption-service.interface';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac } from 'node:crypto';
 
 @Injectable()
-export class HmacGenerator {
+export class HmacGenerator implements HmacGeneratorService {
   private hmacAlgorithm: string;
 
   constructor(private readonly config: ConfigService) {
@@ -16,7 +16,6 @@ export class HmacGenerator {
   }
 
   public verify(key: Buffer, message: string, expectedHmac: string): boolean {
-    const actualHmac = this.generate(key, message);
-    return actualHmac === expectedHmac;
+    return this.generate(key, message) === expectedHmac;
   }
 }

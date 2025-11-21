@@ -1,4 +1,4 @@
-export class EncryptedResult {
+export class EncryptedData {
   constructor(
     public readonly d: string, // Encrypted Data
     public readonly k: string, // Encrypted AES Key

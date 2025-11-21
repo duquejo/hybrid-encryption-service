@@ -1,6 +1,6 @@
+import { CompressionStrategy } from '@/domain/port/input/compression-service.interface';
 import { Injectable } from '@nestjs/common';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { CompressionStrategy } from './compression.strategy';
 
 @Injectable()
 export class GzipCompressionStrategy implements CompressionStrategy {

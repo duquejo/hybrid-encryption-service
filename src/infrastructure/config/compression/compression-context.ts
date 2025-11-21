@@ -1,9 +1,4 @@
-export interface CompressionStrategy {
-  compress(data: string): string;
-  decompress(data: string): string;
-}
-
-export const ICompressionContext = Symbol.for('ICompressionContext');
+import { CompressionStrategy } from '@/domain/port/input/compression-service.interface';
 
 export class CompressionContext {
   constructor(private strategy: CompressionStrategy) {}

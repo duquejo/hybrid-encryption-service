@@ -1,22 +1,24 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
+import { EncryptedData } from '../dto/encrypted-data.dto';
+import { CompressionStrategy } from '../port/input/compression-service.interface';
 import {
-  CompressionContext,
-  ICompressionContext,
-} from '../compression/compression.strategy';
-import { EncryptedResult } from '../dto/encrypted-result';
-import { AesEncryptor } from '../encryption/aes-encryptor.service';
-import { RsaKeyManager } from '../encryption/rsa-key-manager.service';
-import { HmacGenerator } from '../hmac/hmac-generator.service';
+  AesEncryptorService,
+  HmacGeneratorService,
+  RsaKeyManagerService,
+} from '../port/input/encryption-service.interface';
 
 @Injectable()
 export class EncryptionService {
   constructor(
-    private readonly aesEncryptor: AesEncryptor,
-    private readonly rsaKeyManager: RsaKeyManager,
-    private readonly hmacGenerator: HmacGenerator,
-    @Inject(ICompressionContext)
-    private readonly compression: CompressionContext,
+    @Inject(AesEncryptorService)
+    private readonly aesEncryptor: AesEncryptorService,
+    @Inject(RsaKeyManagerService)
+    private readonly rsaKeyManager: RsaKeyManagerService,
+    @Inject(HmacGeneratorService)
+    private readonly hmacGenerator: HmacGeneratorService,
+    @Inject(CompressionStrategy)
+    private readonly compression: CompressionStrategy,
   ) {}
 
   public encrypt(payload: string): string {
@@ -42,9 +44,7 @@ export class EncryptionService {
       i: encryptedIv,
       h: hmac,
     };
-
-    const data = plainToInstance(EncryptedResult, result);
-
+    const data = plainToInstance(EncryptedData, result);
     return this.compression.compress(JSON.stringify(data));
   }
 
@@ -52,8 +52,7 @@ export class EncryptionService {
     const unzipped = this.compression.decompress(encryptedData);
 
     const data = JSON.parse(unzipped) as object;
-    const encryptedOutput = plainToInstance(EncryptedResult, data);
-
+    const encryptedOutput = plainToInstance(EncryptedData, data);
     const decryptedKey = this.rsaKeyManager.decryptKey(
       Buffer.from(encryptedOutput.k, 'base64'),
     );

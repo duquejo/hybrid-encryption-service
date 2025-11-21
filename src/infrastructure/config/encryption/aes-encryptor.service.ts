@@ -1,9 +1,10 @@
+import type { AesEncryptorService } from '@/domain/port/input/encryption-service.interface';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 @Injectable()
-export class AesEncryptor {
+export class AesEncryptor implements AesEncryptorService {
   private keyLength: number;
   private ivLength: number;
   private aesAlgorithm: string;
@@ -22,10 +23,10 @@ export class AesEncryptor {
     return randomBytes(this.ivLength);
   }
 
-  public encrypt(payload: string, key: Buffer, iv: Buffer): string {
+  public encrypt(plainText: string, key: Buffer, iv: Buffer): string {
     const cipher = createCipheriv(this.aesAlgorithm, key, iv);
     return cipher
-      .update(payload, 'utf-8', 'base64')
+      .update(plainText, 'utf-8', 'base64')
       .concat(cipher.final('base64'));
   }
 
