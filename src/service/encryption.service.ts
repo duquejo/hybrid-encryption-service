@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import {
-  ICompressionStrategy,
-  type CompressionStrategy,
+  CompressionContext,
+  ICompressionContext,
 } from '../compression/compression.strategy';
 import { EncryptedResult } from '../dto/encrypted-result';
 import { AesEncryptor } from '../encryption/aes-encryptor.service';
@@ -15,8 +15,8 @@ export class EncryptionService {
     private readonly aesEncryptor: AesEncryptor,
     private readonly rsaKeyManager: RsaKeyManager,
     private readonly hmacGenerator: HmacGenerator,
-    @Inject(ICompressionStrategy)
-    private readonly compressionStrategy: CompressionStrategy,
+    @Inject(ICompressionContext)
+    private readonly compression: CompressionContext,
   ) {}
 
   public encrypt(payload: string): string {
@@ -25,11 +25,11 @@ export class EncryptionService {
 
     const encryptedPayload = this.aesEncryptor.encrypt(payload, aesKey, iv);
 
-    const encryptedIv = iv.toString('hex');
+    const encryptedIv = iv.toString('base64');
 
     const encryptedAesKey = this.rsaKeyManager
       .encryptKey(aesKey)
-      .toString('hex');
+      .toString('base64');
 
     const hmac = this.hmacGenerator.generate(
       aesKey,
@@ -45,17 +45,17 @@ export class EncryptionService {
 
     const data = plainToInstance(EncryptedResult, result);
 
-    return this.compressionStrategy.compress(JSON.stringify(data));
+    return this.compression.compress(JSON.stringify(data));
   }
 
   public decrypt(encryptedData: string): string {
-    const unzipped = this.compressionStrategy.decompress(encryptedData);
+    const unzipped = this.compression.decompress(encryptedData);
 
     const data = JSON.parse(unzipped) as object;
     const encryptedOutput = plainToInstance(EncryptedResult, data);
 
     const decryptedKey = this.rsaKeyManager.decryptKey(
-      Buffer.from(encryptedOutput.k, 'hex'),
+      Buffer.from(encryptedOutput.k, 'base64'),
     );
 
     const expectedHmacMessage = this.concatMessage([
@@ -74,7 +74,7 @@ export class EncryptionService {
       throw new Error('Data integrity check failed.');
     }
 
-    const iv = Buffer.from(encryptedOutput.i, 'hex');
+    const iv = Buffer.from(encryptedOutput.i, 'base64');
     const decryptedPayload = this.aesEncryptor.decrypt(
       encryptedOutput.d,
       decryptedKey,
@@ -82,6 +82,14 @@ export class EncryptionService {
     );
 
     return decryptedPayload;
+  }
+
+  public decryptInto<T extends object>(
+    encryptedData: string,
+    classType: new (...args: any[]) => T,
+  ): T {
+    const decryptedText = this.decrypt(encryptedData);
+    return plainToInstance(classType, JSON.parse(decryptedText) as object);
   }
 
   private concatMessage(parts: string[]): string {

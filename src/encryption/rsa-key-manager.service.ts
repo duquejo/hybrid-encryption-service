@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { privateDecrypt, publicEncrypt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ export class RsaKeyManager {
   private readonly privateKeyFileName: string;
   private readonly keysDirectoryName: string;
 
-  constructor(@Inject(ConfigService) private readonly config: ConfigService) {
+  constructor(private readonly config: ConfigService) {
     this.publicKeyFileName = this.config.get<string>('PUBLIC_KEY_FILE')!;
     this.privateKeyFileName = this.config.get<string>('PRIVATE_KEY_FILE')!;
     this.keysDirectoryName = this.config.get<string>('KEYS_PATH')!;
