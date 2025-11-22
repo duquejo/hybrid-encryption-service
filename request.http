@@ -1,1 +1,7 @@
-curl --request POST localhost:3000
+curl --location --request POST 'localhost:3000/v1/api/encrypt'
+
+curl --location 'localhost:3000/v1/api/decrypt' `
+--header 'Content-Type: application/json' `
+--data '{
+    "token": "H4sIAAAAAAAACh3JyY6iQAAA0H+pK50oQiOY9IFqBNmEoqAQb7LKUiyy6mT+fZJ51/cHpOAEsjfrqG5UXQg/LxmeiB/0RWJSKseD0d36nf3RnJFvealIwgEtcPWjBo4O99aKA9Hcmja/3X2GqIw4ioosF9qB45MObnHzkKtnAIXEtBxsqoqPvj9JHgppGO2hB0eyznub72/2E6FHdGZmOnlNl/AJI24l+AI1OIH4UAloMrKrJ9giNLeLp7/SWpJmL00Y9tw3atT0Ovwgniovva4tI7zZmqZnBRJLh9WXY5T7UWcn0DpEExf1SNbiVIoJHY75fB5JpWChcBVcJrrwnR20GavXJdsSfUUyubOG8BkHaWKg7ibRg7KSKNZ5iqYdSQ9DWxbZwSDGenQoy7yit0v32Jaxy2IWYT2IeWK02PpNmlAV+EqMM1hfudSISt8O4nB5+A/tHjzJ8LSky6Aej4LX7l/LNihH8VzErmXZB8qO37TDTmg/9XrisXyLWF+9VkvtqvLoO3nqweDufxw2Xm/iLLz2K5Z5Bo+GzP6+YnLPRLXdMe9Y9/vMbdjPZaejnx/wBUpwAoRuil9c3vyFbGovcGEwK+r6v5/gBByGvmOjnfheMqetshQTm4yndqsNb3tfghKTGg9uoTktfsDffxYZYw1RAgAA"
+}'

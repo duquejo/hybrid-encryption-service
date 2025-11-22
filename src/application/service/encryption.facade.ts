@@ -14,7 +14,6 @@ export class EncryptionFacade {
     private readonly decryptUseCase: DecryptUseCase,
   ) {}
 
-  // @TODO: Use dto
   public encrypt(data: any): string {
     const dataString = JSON.stringify(data);
     const encryptedToken = this.encryptUseCase.encrypt(dataString);
