@@ -1,26 +1,40 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { DecryptPayload } from '@/domain/dto/decrypt-payload.dto';
+import { EncryptedPayload } from '@/domain/dto/encrypted-payload.dto';
+import {
+  Body,
+  Controller,
+  Header,
+  HttpException,
+  InternalServerErrorException,
+  Post,
+} from '@nestjs/common';
 import { EncryptionFacade } from '../../../../application/service/encryption.facade';
-import { HttpResponse } from '../../../../domain/dto/http-response.dto';
 
-@Controller('v1/api')
+@Controller({
+  path: 'v1/api',
+})
 export class HttpController {
-  private readonly secretMessage = {
-    message: 'Este es un mensaje muy secreto',
-    timestamp: new Date().toISOString(),
-    token: 'asdalsjdkqjwdqjwd123',
-  };
+  private internalServerErrorMessage =
+    'An unexpected error occurred during decryption';
 
   constructor(private readonly encryptionFacade: EncryptionFacade) {}
 
-  // @TODO: Use dto
   @Post('encrypt')
-  encrypt() {
-    return this.encryptionFacade.encrypt(this.secretMessage);
+  @Header('Content-Type', 'application/json')
+  encrypt(@Body() data: EncryptedPayload): string {
+    return this.encryptionFacade.encrypt(data);
   }
 
-  // @TODO: Do a DTO
   @Post('decrypt')
-  decrypt(@Body() data: { token: string }) {
-    return this.encryptionFacade.decryptInto(data.token, HttpResponse);
+  @Header('Content-Type', 'application/json')
+  decrypt(@Body() data: DecryptPayload): EncryptedPayload | HttpException {
+    try {
+      return this.encryptionFacade.decryptInto(
+        data.getToken(),
+        EncryptedPayload,
+      );
+    } catch {
+      return new InternalServerErrorException(this.internalServerErrorMessage);
+    }
   }
 }

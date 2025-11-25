@@ -1,7 +1,7 @@
-curl --location --request POST 'localhost:3000/v1/api/encrypt'
-
-curl --location 'localhost:3000/v1/api/decrypt' `
+curl --location --request POST 'localhost:3000/v1/api/encrypt' `
 --header 'Content-Type: application/json' `
---data '{
-    "token": "H4sIAAAAAAAACh3JyY6iQAAA0H+pK50oQiOY9IFqBNmEoqAQb7LKUiyy6mT+fZJ51/cHpOAEsjfrqG5UXQg/LxmeiB/0RWJSKseD0d36nf3RnJFvealIwgEtcPWjBo4O99aKA9Hcmja/3X2GqIw4ioosF9qB45MObnHzkKtnAIXEtBxsqoqPvj9JHgppGO2hB0eyznub72/2E6FHdGZmOnlNl/AJI24l+AI1OIH4UAloMrKrJ9giNLeLp7/SWpJmL00Y9tw3atT0Ovwgniovva4tI7zZmqZnBRJLh9WXY5T7UWcn0DpEExf1SNbiVIoJHY75fB5JpWChcBVcJrrwnR20GavXJdsSfUUyubOG8BkHaWKg7ibRg7KSKNZ5iqYdSQ9DWxbZwSDGenQoy7yit0v32Jaxy2IWYT2IeWK02PpNmlAV+EqMM1hfudSISt8O4nB5+A/tHjzJ8LSky6Aej4LX7l/LNihH8VzErmXZB8qO37TDTmg/9XrisXyLWF+9VkvtqvLoO3nqweDufxw2Xm/iLLz2K5Z5Bo+GzP6+YnLPRLXdMe9Y9/vMbdjPZaejnx/wBUpwAoRuil9c3vyFbGovcGEwK+r6v5/gBByGvmOjnfheMqetshQTm4yndqsNb3tfghKTGg9uoTktfsDffxYZYw1RAgAA"
-}'
+--data '{"message":"this is my secret message...","timestamp":"2025-11-22T00:06:28.193Z","token":"abc123"}'
+
+curl --location --request POST 'localhost:3000/v1/api/decrypt' `
+--header 'Content-Type: application/json' `
+--data '{"token": "H4sIAAAAAAAACiXQyc6aQAAA4HfhShMQGQZMPPyg7IvAIMINWWRYlU2g6bs3Tc/f7ftNZMSJAJk6xB/pUtItE1uT8zYu61eS6bqtOYHC1rThvvYtLpTrUjsk13l+7WBknVVr3jSp648ia0b7JpOAnOYhXPtNfH5lDr4tKIi8lXp7BxNS7EyEzYg3YCcE8LZpi9qHrOTfs2YKzsQvoiZOhFZ1DHqgMYZcj8a4aLBSMekLwdbNqUNmTH5XpCZItDe3d4uZttneJGZyX14Pa/PJfHbzQQOTwAlK5JpaMYxb0H7GIHE3Hr1KtiJTm170GVUXVF/Y7bDmH+EHHxp+LW9OEYu6ECn7vW+goRQN3r0qRjbbyk6056AGLmg38z7cLJoK00CcYoqhmuPzZVS9pX+q+QhM7Cpi63jw6KEYuo409SWPeME+CMUUYU4KyxYlju7RU6cYySZTAKr3cIAuquRpnsNLBVLlupf1Iq0FJa4y7ykMzEuA2B/fIocZNFkqPhR6YaSZtdskg9/G2Cdc9ll0CGzlKLd8Ybu9wrx+hEZd6949/+vFxInIPT9V0/S6h4XoSvw3VDBW/3NJnIg53mFI+aSuhkNY+SOPP0txDbaY3fvySds09dwuz1WNkv5M/PkLjzwVAz0CAAA="}'

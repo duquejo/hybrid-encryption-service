@@ -6,6 +6,7 @@ import {
   HmacGeneratorService,
   RsaKeyManagerService,
 } from '@/domain/port/output/encryption-service.interface';
+import { StringUtils } from '@/infrastructure/config/utils/stringUtils';
 import { Inject, Injectable } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 
@@ -34,10 +35,13 @@ export class EncryptDataUseCaseImpl implements EncryptUseCase {
       .encryptKey(aesKey)
       .toString('base64');
 
-    const hmac = this.hmacGenerator.generate(
-      aesKey,
-      this.concatMessage([encryptedPayload, encryptedAesKey, encryptedIv]),
+    const hmacMessage = StringUtils.concat(
+      encryptedPayload,
+      encryptedAesKey,
+      encryptedIv,
     );
+
+    const hmac = this.hmacGenerator.generate(aesKey, hmacMessage);
 
     const result = {
       d: encryptedPayload,
@@ -47,9 +51,5 @@ export class EncryptDataUseCaseImpl implements EncryptUseCase {
     };
     const instance = plainToInstance(EncryptedData, result);
     return this.compression.compress(JSON.stringify(instance));
-  }
-
-  private concatMessage(parts: string[]): string {
-    return parts.join('');
   }
 }

@@ -6,11 +6,16 @@ import {
   HmacGeneratorService,
   RsaKeyManagerService,
 } from '@/domain/port/output/encryption-service.interface';
-import { Inject, Injectable } from '@nestjs/common';
+import DecryptException from '@/infrastructure/config/exception/DecryptException';
+import { StringUtils } from '@/infrastructure/config/utils/stringUtils';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 
 @Injectable()
 export class DecryptDataUseCaseImpl implements DecryptUseCase {
+  private readonly logger = new Logger(DecryptDataUseCaseImpl.name);
+  private readonly integrityCheckMessage = 'Data integrity check failed.';
+
   constructor(
     @Inject(AesEncryptorService)
     private readonly aesEncryptor: AesEncryptorService,
@@ -27,37 +32,25 @@ export class DecryptDataUseCaseImpl implements DecryptUseCase {
 
     const data = JSON.parse(unzipped) as object;
     const encryptedOutput = plainToInstance(EncryptedData, data);
-    const decryptedKey = this.rsaKeyManager.decryptKey(
-      Buffer.from(encryptedOutput.k, 'base64'),
-    );
 
-    const expectedHmacMessage = this.concatMessage([
+    const encryptedAesKey = Buffer.from(encryptedOutput.k, 'base64');
+    const decryptedKey = this.rsaKeyManager.decryptKey(encryptedAesKey);
+
+    const hmacMessage = StringUtils.concat(
       encryptedOutput.d,
       encryptedOutput.k,
       encryptedOutput.i,
-    ]);
+    );
 
     if (
-      !this.hmacGenerator.verify(
-        decryptedKey,
-        expectedHmacMessage,
-        encryptedOutput.h,
-      )
+      !this.hmacGenerator.verify(decryptedKey, hmacMessage, encryptedOutput.h)
     ) {
-      throw new Error('Data integrity check failed.');
+      this.logger.error(this.integrityCheckMessage);
+      throw new DecryptException(this.integrityCheckMessage);
     }
 
     const iv = Buffer.from(encryptedOutput.i, 'base64');
-    const decryptedPayload = this.aesEncryptor.decrypt(
-      encryptedOutput.d,
-      decryptedKey,
-      iv,
-    );
 
-    return decryptedPayload;
-  }
-
-  private concatMessage(parts: string[]): string {
-    return parts.join('');
+    return this.aesEncryptor.decrypt(encryptedOutput.d, decryptedKey, iv);
   }
 }

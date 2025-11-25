@@ -17,6 +17,7 @@ export class EncryptionFacade {
   public encrypt(data: any): string {
     const dataString = JSON.stringify(data);
     const encryptedToken = this.encryptUseCase.encrypt(dataString);
+
     this.logger.debug(encryptedToken);
 
     return encryptedToken;
@@ -31,6 +32,9 @@ export class EncryptionFacade {
     classType: new (...args: any[]) => T,
   ): T {
     const decryptedText = this.decrypt(encryptedData);
+
+    this.logger.debug(decryptedText);
+
     return plainToInstance(classType, JSON.parse(decryptedText) as object);
   }
 }
