@@ -43,13 +43,12 @@ export class EncryptDataUseCaseImpl implements EncryptUseCase {
 
     const hmac = this.hmacGenerator.generate(aesKey, hmacMessage);
 
-    const result = {
+    const instance = plainToInstance(EncryptedData, {
       d: encryptedPayload,
       k: encryptedAesKey,
       i: encryptedIv,
       h: hmac,
-    };
-    const instance = plainToInstance(EncryptedData, result);
+    });
     return this.compression.compress(JSON.stringify(instance));
   }
 }

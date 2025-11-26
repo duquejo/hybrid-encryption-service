@@ -1,5 +1,10 @@
 import { plainToInstance } from 'class-transformer';
-import { IsNotEmpty, IsNumber, validateSync } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsPositive,
+  validateSync,
+} from 'class-validator';
 
 class EnvironmentVariables {
   @IsNotEmpty()
@@ -18,9 +23,11 @@ class EnvironmentVariables {
   HMAC_ALGORITHM: string;
 
   @IsNumber()
+  @IsPositive()
   IV_LENGTH: number;
 
   @IsNumber()
+  @IsPositive()
   KEY_LENGTH: number;
 }
 

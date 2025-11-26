@@ -9,4 +9,10 @@ export class EncryptedPayload {
 
   @IsNotEmpty()
   private token: string;
+
+  constructor(message = '', token = '', timestamp = new Date()) {
+    this.message = message;
+    this.timestamp = timestamp;
+    this.token = token;
+  }
 }
